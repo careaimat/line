@@ -1,0 +1,7 @@
+data/
+.env*
+.clasp.json
+.clasprc.json
+node_modules/
+test/shots/
+*.local

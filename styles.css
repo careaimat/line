@@ -1,0 +1,31 @@
+@font-face { font-family: "Sofia Sans"; src: url("./fonts/sofia-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Sofia Sans"; src: url("./fonts/sofia-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Sofia Sans"; src: url("./fonts/sofia-sans-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Sofia Sans Condensed"; src: url("./fonts/sofia-sans-condensed-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --top: calc(max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+  --foot: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: #ff6a42; color: #1a0d09; }
+body { font: 16px/1.3 "Sofia Sans", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+#stage { position: fixed; left: 0; top: 0; width: 390px; transform-origin: 0 0; }
+/* The drawing reaches past the 390 px it is designed on, so wide screens have no edges */
+.bar::before { content: ""; position: absolute; z-index: -1; inset: 0 -3000px -600px; background: #1a0d09; }
+.bar { isolation: isolate; }
+:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+.plain { padding: 24px; }
+
+dialog { width: min(360px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; border: 0; border-radius: 24px; padding: 24px; background: #ffffff; color: #1a0d09; }
+dialog::backdrop { background: rgba(26, 13, 9, .6); }
+dialog h2 { margin: 0; font: 800 28px/1 "Sofia Sans Condensed", sans-serif; }
+dialog p { margin: 8px 0 16px; }
+dialog label { display: block; margin: 12px 0 4px; font-weight: 700; }
+dialog input { width: 100%; height: 48px; padding: 0 12px; border: 2px solid #1a0d09; border-radius: 12px; background: #ffffff; color: inherit; font: inherit; }
+dialog button { display: block; width: 100%; min-height: 48px; margin-top: 10px; border: 0; border-radius: 24px; background: #f3e3dc; color: #1a0d09; font: 700 16px/1.2 "Sofia Sans", sans-serif; cursor: pointer; }
+dialog button.main { margin-top: 16px; background: #ff6a42; }
+dialog button:disabled { opacity: .5; cursor: default; }
+dialog :focus-visible { outline-color: #1a0d09; }
+[hidden] { display: none !important; }

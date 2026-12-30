@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; connect-src 'self' https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Line</title>
+<meta name="description" content="Push-ups and pull-ups, drawn on one line.">
+<meta name="theme-color" content="#ff6a42">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Line">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main id="stage"></main>
+<noscript><p class="plain">Line needs JavaScript to draw.</p></noscript>
+
+<dialog id="sync" aria-labelledby="sync-title">
+  <form id="sync-form" autocomplete="on">
+    <h2 id="sync-title">Google Sheet</h2>
+    <p id="sync-info" role="status"></p>
+    <div id="sync-connect">
+      <label for="sync-api">Web app address</label>
+      <input id="sync-api" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
+      <label for="sync-pass">Passphrase</label>
+      <input id="sync-pass" type="password" autocomplete="current-password">
+      <button type="submit" class="main" id="sync-go">Connect</button>
+    </div>
+    <button type="button" id="sync-now">Save now</button>
+    <button type="button" id="sync-export">Download a copy</button>
+    <button type="button" id="sync-leave">Disconnect and clear this device</button>
+    <button type="button" id="sync-close">Close</button>
+  </form>
+</dialog>
+
+<template id="page">
+<div style="width: 390px; height: {{ stageH }}; position: relative; background: #ff6a42; color: #1a0d09; font-family: 'Sofia Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.3">
+  <svg viewBox="{{ box }}" width="390" height="{{ V }}" role="img" aria-label="{{ alt }}" fill="none" stroke-linecap="round" stroke-linejoin="round" data-on-pointerdown="{{ down }}" data-on-pointermove="{{ move }}" data-on-pointerup="{{ up }}" data-on-pointercancel="{{ cancel }}" style="position: absolute; left: 0; top: 0; display: block; overflow: visible; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair">
+    <rect x="-3000" y="-400" width="6390" height="2000" fill="#ff6a42"></rect>
+    <path d="{{ field }}" fill="#ea4a2b" opacity="{{ fieldO }}"></path>
+    <rect x="{{ pickX }}" y="{{ pickY }}" width="{{ pickW }}" height="{{ pickH }}" fill="#ffffff" opacity="{{ pickO }}"></rect>
+
+    <g transform="{{ plane.tf }}" opacity="{{ plane.o }}">
+      <sc-for list="{{ plane.rows }}" as="w"><rect x="-3000" y="{{ w.y }}" width="6390" height="{{ w.h }}" fill="#ea4a2b" opacity="{{ plane.bandO }}"></rect><path d="{{ w.line }}" stroke="#1a0d09" stroke-width="{{ plane.lineW }}"></path></sc-for>
+      <sc-for list="{{ plane.nums }}" as="n"><circle cx="{{ n.x }}" cy="{{ n.cy }}" r="{{ n.r }}" fill="#1a0d09" opacity="{{ plane.numO }}"></circle><text x="{{ n.x }}" y="{{ n.y }}" text-anchor="middle" fill="{{ n.ink }}" opacity="{{ n.o }}" font-size="13" font-weight="700" font-family="Sofia Sans, sans-serif">{{ n.t }}</text></sc-for>
+      <path d="{{ plane.ink }}" fill="#1a0d09"></path>
+      <path d="{{ plane.cross }}" stroke="#ffffff" stroke-width="{{ plane.crossW }}"></path>
+      <sc-for list="{{ plane.dots }}" as="b"><circle cx="{{ b.x }}" cy="{{ b.y }}" r="4" fill="#ffffff" opacity="{{ plane.numO }}"></circle></sc-for>
+    </g>
+
+    <g opacity="{{ year.o }}">
+      <path d="{{ year.wait }}" stroke="#1a0d09" stroke-width="17" opacity="0.13"></path>
+      <path d="{{ year.ink }}" fill="#1a0d09"></path>
+      <sc-for list="{{ year.tips }}" as="t"><circle cx="{{ t.x }}" cy="{{ t.y }}"  r="4.5" fill="#ffffff"></circle><text x="{{ t.x }}" y="{{ t.ty }}" text-anchor="middle" fill="#1a0d09" font-size="15" font-weight="700" font-family="Sofia Sans, sans-serif">{{ t.t }}</text></sc-for>
+      <sc-for list="{{ year.stats }}" as="t"><text x="24" y="{{ t.y }}" fill="#1a0d09" font-size="54" font-weight="800" font-family="Sofia Sans Condensed, sans-serif">{{ t.big }}</text><text x="24" y="{{ t.y2 }}" fill="#1a0d09" font-size="16" font-weight="700" font-family="Sofia Sans, sans-serif">{{ t.small }}</text></sc-for>
+    </g>
+
+    <g opacity="{{ dayO }}">
+      <sc-for list="{{ ghosts }}" as="g"><path d="{{ g.d }}" fill="#1a0d09" opacity="0.15"></path></sc-for>
+      <sc-for list="{{ bests }}" as="b">
+        <path d="{{ b.d }}" stroke="#ffffff" stroke-width="{{ b.w }}" stroke-dasharray="1 9"></path>
+        <text x="368" y="{{ b.ty }}" text-anchor="end" fill="#1a0d09" font-size="15" font-weight="700" font-family="Sofia Sans, sans-serif">{{ b.label }}</text>
+      </sc-for>
+    </g>
+
+    <sc-for list="{{ brushes }}" as="b">
+      <g transform="{{ b.tf }}" opacity="{{ b.o }}"><path d="{{ b.d }}" fill="#1a0d09"></path><path d="{{ b.dry }}" stroke="{{ b.ground }}" stroke-width="1.3" opacity="0.7"></path></g>
+    </sc-for>
+    <path d="{{ horizon }}" stroke="#1a0d09" stroke-width="5" opacity="{{ horizonO }}"></path>
+    <path d="{{ sign }}" stroke="#ffffff" stroke-width="13" opacity="{{ dayO }}"></path>
+    <sc-for list="{{ dust }}" as="p"><circle cx="{{ p.x }}" cy="{{ p.y }}" r="{{ p.r }}" fill="#ffffff" opacity="{{ p.o }}"></circle></sc-for>
+    <sc-for list="{{ labels }}" as="l"><text x="{{ l.x }}" y="{{ l.y }}" text-anchor="{{ l.a }}" fill="#1a0d09" opacity="{{ l.o }}" font-size="14" font-weight="700" font-family="Sofia Sans, sans-serif">{{ l.t }}</text></sc-for>
+  </svg>
+
+  <header style="position: absolute; left: 24px; right: 24px; top: 22px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; opacity: {{ headO }}">
+    <div>
+      <h1 style="margin: 0; font-family: 'Sofia Sans Condensed', sans-serif; font-weight: 800; font-size: 32px; line-height: 1">{{ title }}</h1>
+      <p style="margin: 4px 0 0; font-weight: 500">{{ subtitle }}</p>
+    </div>
+    <sc-if value="{{ inMonth }}">
+      <span style="pointer-events: auto; display: flex; gap: 8px; margin-top: -4px">
+        <button type="button" aria-label="Previous month" data-on-click="{{ prevMonth }}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: #1a0d09; color: #ffffff; padding: 0; cursor: pointer; opacity: {{ prevO }}"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; margin: 0 auto"><path d="M12 4 6 10l6 6"></path></svg></button>
+        <button type="button" aria-label="Next month" data-on-click="{{ nextMonth }}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: #1a0d09; color: #ffffff; padding: 0; cursor: pointer; opacity: {{ nextO }}"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; margin: 0 auto"><path d="M8 4l6 6-6 6"></path></svg></button>
+      </span>
+    </sc-if>
+    <sc-if value="{{ inDay }}">
+    <button type="button" data-on-click="{{ toggleSound }}" aria-pressed="{{ soundOn }}" style="pointer-events: auto; margin: -8px -10px 0 0; height: 44px; padding: 0 10px; border: 0; background: none; color: #1a0d09; font: 700 15px/1 'Sofia Sans', sans-serif; cursor: pointer">{{ soundText }}</button>
+    <button type="button" data-on-click="{{ openSync }}" style="pointer-events: auto; position: absolute; right: -10px; top: 26px; height: 40px; padding: 0 10px; border: 0; background: none; color: #1a0d09; font: 500 14px/1 'Sofia Sans', sans-serif; cursor: pointer">{{ syncText }}</button>
+    </sc-if>
+  </header>
+
+  <sc-if value="{{ dragging }}">
+    <div style="position: absolute; left: 0; right: 0; top: {{ numTop }}; text-align: center; pointer-events: none; color: {{ numColor }}">
+      <span style="display: block; font-family: 'Sofia Sans Condensed', sans-serif; font-weight: 800; font-size: 170px; line-height: 0.85">{{ num }}</span>
+      <span style="display: block; margin-top: 8px; font-size: 20px; font-weight: 700">{{ numWord }}</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ quick }}">
+    <div>
+      <button type="button" aria-label="{{ quickUpLabel }}" data-on-click="{{ quickUp }}" style="position: absolute; right: 22px; top: {{ quickUpTop }}; width: 60px; height: 60px; border: 0; border-radius: 30px; background: #1a0d09; color: #ffffff; font: 800 24px/1 'Sofia Sans Condensed', sans-serif; cursor: pointer">{{ quickUpText }}</button>
+      <button type="button" aria-label="{{ quickDownLabel }}" data-on-click="{{ quickDown }}" style="position: absolute; right: 22px; top: {{ quickDownTop }}; width: 60px; height: 60px; border: 0; border-radius: 30px; background: #1a0d09; color: #ffffff; font: 800 24px/1 'Sofia Sans Condensed', sans-serif; cursor: pointer">{{ quickDownText }}</button>
+    </div>
+  </sc-if>
+
+  <div style="position: absolute; left: 24px; right: 24px; bottom: 84px; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none">
+    <p aria-live="polite" style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.25; white-space: pre-line">{{ message }}</p>
+    <sc-if value="{{ hasAct }}">
+      <button type="button" data-on-click="{{ act }}" style="flex: none; pointer-events: auto; height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #ffffff; color: #1a0d09; font: 700 15px/1 'Sofia Sans', sans-serif; cursor: pointer">{{ actText }}</button>
+    </sc-if>
+  </div>
+
+  <nav aria-label="Zoom" class="bar" style="position: absolute; left: 0; right: 0; bottom: 0; height: 72px; box-sizing: border-box; background: #1a0d09; padding: 10px 24px 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{ zooms }}" as="z">
+      <button type="button" data-on-click="{{ z.go }}" aria-pressed="{{ z.on }}" style="height: 44px; border: 0; border-radius: 22px; background: {{ z.bg }}; color: {{ z.ink }}; font: 700 16px/1 'Sofia Sans', sans-serif; cursor: pointer">{{ z.name }}</button>
+    </sc-for>
+  </nav>
+</div>
+</template>
+<script src="./view.js"></script>
+<script src="./store.js"></script>
+<script src="./drawing.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
